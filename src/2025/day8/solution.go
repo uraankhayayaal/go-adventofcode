@@ -19,6 +19,9 @@ type Point struct {
 	z     int
 }
 
+/*
+ * Link: https://adventofcode.com/2025/day/8
+ */
 func Solution(inputFilePath string, mode string) {
 	fmt.Println("Start of Solution of task 2025 day 8")
 
@@ -67,14 +70,20 @@ func Solution(inputFilePath string, mode string) {
 		closestPoints := getClosestPoints(&mapOfPoints, &distances)
 
 		if mapOfPoints[closestPoints[0]].chain != 0 && mapOfPoints[closestPoints[1]].chain == 0 {
+			fmt.Printf("\nchained increase %d-%d as %d\n\n", closestPoints[1], closestPoints[0], mapOfPoints[closestPoints[0]].chain)
 			mapOfPoints[closestPoints[1]].chain = mapOfPoints[closestPoints[0]].chain
 		} else if mapOfPoints[closestPoints[1]].chain != 0 && mapOfPoints[closestPoints[0]].chain == 0 {
+			fmt.Printf("\nchained increase %d-%d as %d\n\n", closestPoints[0], closestPoints[1], mapOfPoints[closestPoints[1]].chain)
 			mapOfPoints[closestPoints[0]].chain = mapOfPoints[closestPoints[1]].chain
 		} else if mapOfPoints[closestPoints[1]].chain == 0 && mapOfPoints[closestPoints[0]].chain == 0 {
+			fmt.Printf("\nchained create %d-%d as %d\n\n", closestPoints[0], closestPoints[1], i+1)
 			mapOfPoints[closestPoints[0]].chain = i + 1
 			mapOfPoints[closestPoints[1]].chain = i + 1
+		} else {
+			fmt.Printf("\nchained nothing %d-%d\n\n", closestPoints[0], closestPoints[1])
 		}
 
+		fmt.Println("times", i)
 		// fmt.Println("Closest points:", mapOfPoints[closestPoints[0]].id, mapOfPoints[closestPoints[0]].chain, mapOfPoints[closestPoints[1]].id, mapOfPoints[closestPoints[1]].chain)
 	}
 
@@ -98,6 +107,15 @@ func Solution(inputFilePath string, mode string) {
 	slices.SortFunc(keys, func(a, b int) int {
 		return cmp.Compare(b, a)
 	})
+
+	/******** print chains start ********/
+	for k, v := range chains {
+		fmt.Printf("chain index %d size %d\n", k, v)
+	}
+	for i, p := range mapOfPoints {
+		fmt.Println("mapOfPoints", fmt.Sprintf("%02d", i), fmt.Sprintf("%02d", p.chain), p)
+	}
+	/******** print chains stop ********/
 
 	result := 1
 	for i := 0; i < 3; i++ {
@@ -123,7 +141,7 @@ func getClosestPoints(mapOfPoints *[]Point, distances *[][]float64) [2]int {
 		}
 	}
 
-	fmt.Println("Min:", (*mapOfPoints)[curI].x, (*mapOfPoints)[curI].y, (*mapOfPoints)[curI].z, "-", (*mapOfPoints)[curJ].x, (*mapOfPoints)[curJ].y, (*mapOfPoints)[curJ].z)
+	fmt.Println("Min:", (*mapOfPoints)[curI].x, (*mapOfPoints)[curI].y, (*mapOfPoints)[curI].z, "-", (*mapOfPoints)[curJ].x, (*mapOfPoints)[curJ].y, (*mapOfPoints)[curJ].z, "distance: ", distance)
 
 	return [2]int{curI, curJ}
 }
