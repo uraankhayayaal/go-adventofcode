@@ -5,6 +5,7 @@ import (
 	"go-adventofcode/src/helpers"
 	"log"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -46,29 +47,28 @@ func Solution(inputFilePath string, mode string) {
 		}
 	}
 
-	numbers := make([]int, len(operations)*len(operations)*len(operations)+len(operations)*len(operations)+len(operations))
+	var usedNumbers []int
+	usedNumbers = append(usedNumbers, 0)
+	prevNumbersCount := 1
 
-	iterator := 0
-
-	for _, op1 := range operations {
-		number := op1.Calc(0)
-		numbers[iterator] = number
-		iterator++
-		for _, op2 := range operations {
-			number = op2.Calc(op1.Calc(0))
-			numbers[iterator] = number
-			iterator++
-			for _, op3 := range operations {
-				number = op3.Calc(op2.Calc(op1.Calc(0)))
-				numbers[iterator] = number
-				iterator++
+	for true {
+		prevNumbersCount = len(usedNumbers)
+		for _, value := range usedNumbers {
+			for _, op := range operations {
+				nextNumber := op.Calc(value)
+				if slices.Contains(usedNumbers, nextNumber) {
+					continue
+				}
+				usedNumbers = append(usedNumbers, nextNumber)
 			}
+		}
+		// fmt.Println("usedNumbers", usedNumbers)
+		if prevNumbersCount == len(usedNumbers) {
+			break
 		}
 	}
 
-	unumbers := uniquePreserveOrder(numbers)
-
-	fmt.Println("Ответ:", sum(unumbers))
+	fmt.Println("Ответ:", sum(usedNumbers))
 }
 
 func identityOperation(instruction string) (Operation, error) {
@@ -83,6 +83,9 @@ func identityOperation(instruction string) (Operation, error) {
 			Value1:   val,
 			Calc: func(input int) int {
 				s := strconv.Itoa(input) + strconv.Itoa(val)
+				if len(s) > 4 {
+					return input
+				}
 				output, _ := strconv.Atoi(s)
 				return output
 			},
@@ -94,7 +97,11 @@ func identityOperation(instruction string) (Operation, error) {
 			IsValued: true,
 			Value1:   val,
 			Calc: func(input int) int {
-				return input * val
+				output := input * val
+				if output > 9999 {
+					return input
+				}
+				return output
 			},
 		}, nil
 	case func() bool { m = DIV.FindStringSubmatch(instruction); return m != nil }():
@@ -104,7 +111,11 @@ func identityOperation(instruction string) (Operation, error) {
 			IsValued: true,
 			Value1:   val,
 			Calc: func(input int) int {
-				return input / val
+				output := input / val
+				if output > 9999 {
+					return input
+				}
+				return output
 			},
 		}, nil
 	case func() bool { m = REPLACE.FindStringSubmatch(instruction); return m != nil }():
@@ -120,6 +131,9 @@ func identityOperation(instruction string) (Operation, error) {
 				f := strconv.Itoa(val1)
 				t := strconv.Itoa(val2)
 				res := strings.ReplaceAll(s, f, t)
+				if len(res) > 4 {
+					return input
+				}
 				output, _ := strconv.Atoi(res)
 				return output
 			},
@@ -130,6 +144,9 @@ func identityOperation(instruction string) (Operation, error) {
 			IsValued: false,
 			Calc: func(input int) int {
 				octStr := strconv.FormatInt(int64(input), 8)
+				if len(octStr) > 4 {
+					return input
+				}
 				output, _ := strconv.Atoi(octStr)
 				return output
 			},
@@ -139,7 +156,11 @@ func identityOperation(instruction string) (Operation, error) {
 			Code:     "BKSP",
 			IsValued: false,
 			Calc: func(input int) int {
-				return input / 10
+				output := input / 10
+				if output > 9999 {
+					return input
+				}
+				return output
 			},
 		}, nil
 	}
